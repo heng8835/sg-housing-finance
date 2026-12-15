@@ -10,11 +10,15 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write   # keepalive: re-enable this workflow each run so GitHub's 60-day inactivity pause never trips
 
 jobs:
   warn:
     runs-on: ubuntu-24.04
     steps:
+      - name: keep this schedule alive (GitHub pauses cron workflows after 60 quiet days)
+        run: gh workflow enable policy-review-warning.yml --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/checkout@v7
       - uses: actions/github-script@v9
         with:
